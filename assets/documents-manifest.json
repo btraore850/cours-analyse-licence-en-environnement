@@ -1,7 +1,7 @@
 ---
 layout: null
 ---
-{%- assign folders = 'cours,presentations,td,corriges,tp,applications' | split: ',' -%}
+{%- assign folders = 'cours,presentations,td,corriges,tp,applications,bibliographie' | split: ',' -%}
 {%- assign extensions = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.ods,.odt,.odp,.csv,.zip,.r,.py,.tex,.ipynb,.rmd,.qmd' | split: ',' -%}
 {%- assign files = site.static_files | sort: 'path' -%}
 [

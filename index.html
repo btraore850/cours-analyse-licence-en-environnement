@@ -7,7 +7,33 @@
 <meta name="description" content="Plateforme pédagogique simplifiée du cours Analyse L1 — Tronc commun de l'Université de N'Zérékoré.">
 <title>Analyse L1 — Tronc commun | Plateforme pédagogique — UNZ</title>
 <link rel="stylesheet" href="assets/accueil-simplifie.css">
-<script src="assets/accueil-simplifie.js?v=20261207-1" defer></script>
+<script src="assets/accueil-simplifie.js?v=20261207-maj2" defer></script>
+<script>
+/* Actualisation pédagogique : uniquement les pages publiques du cours. */
+(function(){
+"use strict";
+const key="_maj", stamp=String(Date.now()), origin=location.origin, base="/"+"cours-analyse-licence-en-environnement"+"/";
+const page=new URL(location.href), age=Date.now()-Number(page.searchParams.get(key)||0);
+function fresh(url){const u=new URL(url,location.href);u.searchParams.set(key,String(Date.now()));return u;}
+if(/^https?:$/.test(location.protocol)&&navigator.onLine!==false&&(!page.searchParams.has(key)||age>30000||age<0)){location.replace(fresh(page));}
+const nativeFetch=window.fetch.bind(window);
+window.fetch=function(input,options){
+ const raw=typeof input==="string"||input instanceof URL?input:null;
+ if(raw!==null){const u=new URL(raw,location.href);
+ if(u.origin===origin&&u.pathname.startsWith(base)&&/(?:\/documents-manifest|\/videos|\/audios)\.json$/.test(u.pathname)){
+ u.searchParams.set(key,stamp);return nativeFetch(u,{...options,cache:"no-store"});
+ }}
+ return nativeFetch(input,options);
+};
+function updateLink(event){const a=event.target.closest&&event.target.closest("a[href]");if(!a||navigator.onLine===false)return;const u=new URL(a.href,location.href);
+ if(u.origin!==origin||!u.pathname.startsWith(base)||u.pathname.startsWith(base+"evaluation/")||u.pathname===base+"evaluation")return;
+ if(u.pathname===page.pathname&&u.hash)return;
+ if(u.pathname.endsWith("/")||/\.(?:html|pdf|docx?|pptx?|xlsx?|ods|odt|odp|csv|zip|r|py|tex|ipynb|rmd|qmd)$/i.test(u.pathname))a.href=fresh(u).href;
+}
+document.addEventListener("click",updateLink,true);document.addEventListener("auxclick",updateLink,true);
+window.addEventListener("pageshow",e=>{if(e.persisted&&navigator.onLine!==false)location.replace(fresh(location.href));});
+})();
+</script>
 </head>
 <body data-repo="cours-analyse-licence-en-environnement" data-cours="cours" data-presentations="presentations" data-td="td" data-corriges="corriges" data-tp="tp" data-application="applications" data-videos-folder="applications" data-base="https://btraore850.github.io/cours-analyse-licence-en-environnement">
 <a href="#contenu" class="skip">Aller au contenu</a>
