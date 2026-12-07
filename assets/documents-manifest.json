@@ -1,0 +1,19 @@
+---
+layout: null
+---
+{%- assign folders = 'cours,presentations,td,corriges,tp,applications' | split: ',' -%}
+{%- assign extensions = '.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.ods,.odt,.odp,.csv,.zip,.r,.py,.tex,.ipynb,.rmd,.qmd' | split: ',' -%}
+{%- assign files = site.static_files | sort: 'path' -%}
+[
+{%- assign first = true -%}
+{%- for file in files -%}
+  {%- assign parts = file.path | remove_first: '/' | split: '/' -%}
+  {%- assign folder = parts | first -%}
+  {%- assign ext = file.extname | downcase -%}
+  {%- if folders contains folder and extensions contains ext and parts.size == 2 -%}
+    {%- unless first -%},{%- endunless -%}
+    {"type":"file","folder":{{ folder | jsonify }},"name":{{ file.name | jsonify }}}
+    {%- assign first = false -%}
+  {%- endif -%}
+{%- endfor -%}
+]

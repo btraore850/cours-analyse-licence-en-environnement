@@ -13,8 +13,8 @@
 <script>(function(){
 const box=document.getElementById('file-list');
 const url='https://api.github.com/repos/btraore850/cours-analyse-licence-en-environnement/contents/applications?ref=main';
-fetch(url,{headers:{Accept:'application/vnd.github+json'}}).then(r=>{if(!r.ok)throw Error('API');return r.json()}).then(items=>{
-  const files=(Array.isArray(items)?items:[]).filter(f=>f.type==='file'&&/\.(pdf|pptx|docx|xlsx|zip|tex|r|py|csv|ipynb)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+fetch('../assets/documents-manifest.json',{cache:'no-cache'}).then(r=>{if(!r.ok)throw Error('API');return r.json()}).then(items=>{if(!Array.isArray(items))throw Error('Catalogue invalide');items=items.filter(x=>x.folder==="applications");
+  const files=(Array.isArray(items)?items:[]).filter(f=>f.type==='file'&&/\.(pdf|doc|docx|ppt|pptx|xls|xlsx|ods|odt|odp|csv|zip|r|py|tex|ipynb|rmd|qmd)$/i.test(f.name)).sort((a,b)=>a.name.localeCompare(b.name,'fr'));
   box.replaceChildren();
   if(!files.length){box.textContent='Aucun support déposé pour le moment. Les documents seront publiés progressivement.';return;}
   const ul=document.createElement('ul');ul.className='link-list';
