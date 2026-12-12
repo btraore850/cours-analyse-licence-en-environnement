@@ -78,14 +78,31 @@
     window.MathJax={tex:{inlineMath:[['\\(','\\)']]},options:{skipHtmlTags:['script','noscript','style','textarea','pre','code']}};
   </script>
   <script defer src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js"></script>
-  <script src="qcm-v2/chapter-1.js?v=20261125-sync2"></script>
-  <script src="qcm-v2/chapter-2.js?v=20261125-sync2"></script>
-  <script src="qcm-v2/chapter-3.js?v=20261125-sync2"></script>
-  <script src="qcm-v2/chapter-4.js?v=20261125-sync2"></script>
-  <script src="qcm-v2/chapter-5.js?v=20261125-sync2"></script>
-  <script src="qcm-v2/chapter-6.js?v=20261125-sync2"></script>
-  <script src="qcm-v2/chapter-7.js?v=20261125-sync2"></script>
-  <script src="qcm-v2/chapter-8.js?v=20261125-sync2"></script>
+  <script>
+window.HYDRO_DEMO_QUESTIONS=[];
+const eduLiteBankUrls={"1":"qcm-v2/chapter-1.js?v=20261125-sync2","2":"qcm-v2/chapter-2.js?v=20261125-sync2","3":"qcm-v2/chapter-3.js?v=20261125-sync2","4":"qcm-v2/chapter-4.js?v=20261125-sync2","5":"qcm-v2/chapter-5.js?v=20261125-sync2","6":"qcm-v2/chapter-6.js?v=20261125-sync2","7":"qcm-v2/chapter-7.js?v=20261125-sync2","8":"qcm-v2/chapter-8.js?v=20261125-sync2"};
+const eduLiteBanks=new Map();
+function eduLiteLoadBank(chapter){
+  if(!eduLiteBankUrls[chapter])return Promise.reject(new Error('Chapitre inconnu'));
+  if(eduLiteBanks.has(chapter))return eduLiteBanks.get(chapter);
+  const task=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src=eduLiteBankUrls[chapter];
+    script.onload=()=>resolve();
+    script.onerror=()=>{script.remove();reject(new Error('Connexion insuffisante. Réessayez.'));};
+    document.head.appendChild(script);
+  }).catch(error=>{eduLiteBanks.delete(chapter);throw error;});
+  eduLiteBanks.set(chapter,task);
+  return task;
+}
+</script>
+  
+  
+  
+  
+  
+  
+  
   <script src="diverse-selection.js?v=20261125-complet"></script>
   <script src="math-notation.js?v=20261119-2"></script>
   <script src="officielle/config.js"></script>
@@ -158,7 +175,12 @@
     function updateProgress(){const answered=current.items.filter(item=>current.answers[item.id]!==undefined).length;$('progress').textContent=`${answered}/${current.items.length} réponses`;}
     function tick(){const left=(deadline-Date.now())/1000,remaining=Math.max(0,Math.ceil(left)),warning=$('timeWarning');$('timer').textContent=fmt(left);$('timer').classList.toggle('warning',remaining<=60&&remaining>30);$('timer').classList.toggle('urgent',remaining<=30);$('timer').classList.toggle('critical',remaining<=10);const message=remaining<=10?'Dernières 10 secondes : terminez votre réponse !':remaining<=60?'Attention, il vous reste une minute !':'';warning.hidden=!message;warning.classList.toggle('critical',remaining<=10);if(warning.textContent!==message)warning.textContent=message;if(left<=0)finish(true);}
     async function start(){if(practiceStarting||practiceActive())return;if(current?.ended&&!current.saved){alert('Enregistrez la tentative précédente avant de recommencer.');return;}if(!window.HYDRO_PRACTICE_TRACKER?.ready()){alert('Connectez-vous avec Google pour enregistrer vos tentatives. Aucune inscription préalable n’est nécessaire.');return;}
-      clearTimer();locked=false;const chapter=Number($('chapter').value),level=$('level').value,count=Number($('count').value);const pool=window.HYDRO_DEMO_QUESTIONS.filter(q=>Number(q.chapter||2)===chapter&&q.level===level);if(pool.length<count){alert('Banque de questions insuffisante pour ce chapitre et ce niveau.');return;}
+      clearTimer();locked=false;const chapter=Number($('chapter').value),level=$('level').value,count=Number($('count').value);practiceStarting=true;$('start').disabled=true;$('startStatus').textContent='Chargement des questions…';
+      try{await eduLiteLoadBank(1);if(chapter!==1)await eduLiteLoadBank(chapter);}
+      catch(error){$('startStatus').textContent=String(error.message||error);return;}
+      finally{practiceStarting=false;$('start').disabled=false;}
+      $('startStatus').textContent='';
+      const pool=window.HYDRO_DEMO_QUESTIONS.filter(q=>Number(q.chapter||2)===chapter&&q.level===level);if(pool.length<count){alert('Banque de questions insuffisante pour ce chapitre et ce niveau.');return;}
       if(!confirm('Auto-évaluation surveillée : si vous quittez le questionnaire pendant 5 secondes, vos réponses seront remises. Continuer ?'))return;practiceStarting=true;
       $('start').disabled=true;$('startStatus').textContent='Enregistrement du début de la tentative…';
       const items=withParaphrases(window.L1_DIVERSE.select(pool,count));
