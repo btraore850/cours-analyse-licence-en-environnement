@@ -18,7 +18,8 @@ function cs_setCourse_(slug){if(!Object.prototype.hasOwnProperty.call(COURSE_CON
  */
 function cs_include_(name) {return HtmlService.createHtmlOutputFromFile(name).getContent();}
 function cs_prop_(name) {if(name==='SPREADSHEET_ID')return cs_course_().sheet;const value=PropertiesService.getScriptProperties().getProperty(name);if(!value)throw new Error('Configuration manquante : '+name);return value;}
-function cs_db_() {return SpreadsheetApp.openById(cs_prop_('SPREADSHEET_ID'));}
+const eduLiteCsDbHandles_=new Map();
+function cs_db_() {const id=cs_prop_('SPREADSHEET_ID');if(!eduLiteCsDbHandles_.has(id))eduLiteCsDbHandles_.set(id,SpreadsheetApp.openById(id));return eduLiteCsDbHandles_.get(id);}
 function cs_tab_(name) {const tab=cs_db_().getSheetByName(name);if(!tab)throw new Error('Feuille manquante : '+name);return tab;}
 function cs_records_(name) {const values=cs_tab_(name).getDataRange().getValues();if(values.length<2)return [];const header=values[0].map(String);return values.slice(1).map((row,i)=>{const item={_row:i+2};header.forEach((h,j)=>item[h]=row[j]);return item;}).filter(x=>String(x[header[0]]||'').trim());}
 function cs_find_(name,id,key) {return cs_records_(name).find(x=>String(x[key])===String(id));}
